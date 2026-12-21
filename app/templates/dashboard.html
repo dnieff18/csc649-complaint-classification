@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block intro %}
+<div class="pagehead"><div><div class="kicker">Staff · Dashboard</div><h1>What people are complaining about</h1>
+  <p>Weekly trends by issue, sudden spikes, team workload and where complaints come from.</p></div></div>
+{% endblock %}
+{% block head %}<script src="{{ url_for('plotly_js') }}"></script>{% endblock %}
+{% block content %}
+<div class="tabs">
+  <a href="{{ url_for('dashboard', period='history') }}" class="{{ 'on' if period == 'history' }}">CFPB test period (Jul–Dec 2025)</a>
+  <a href="{{ url_for('dashboard', period='live') }}" class="{{ 'on' if period == 'live' }}">Live submissions (web, Telegram, API)</a>
+</div>
+<div class="kpis">
+  <div class="kpi"><b>{{ kpi.total }}</b><span>complaints classified</span></div>
+  <div class="kpi"><b>{{ '%.1f'|format(kpi.llm_share*100) }}%</b><span>needed Gemini</span></div>
+  <div class="kpi"><b>{{ kpi.pending }}</b><span>waiting for review</span></div>
+  <div class="kpi"><b>{{ kpi.corrected }}</b><span>corrected by staff</span></div>
+</div>
+
+<section class="card">
+  <h2>Weekly complaints by issue</h2>
+  <div id="trend" class="plot"></div>
+</section>
+
+<section class="card">
+  <div class="row between">
+    <h2>Spike alerts</h2>
+    <form method="post" action="{{ url_for('alerts_notify') }}"><input type="hidden" name="period" value="{{ period }}"><button type="submit" {{ 'disabled' if not telegram }}>Send latest alerts to Telegram</button></form>
+  </div>
+  <p class="hint">A week is flagged when an issue's count is at least {{ z }} standard deviations above its average over the previous {{ base }} weeks (and at least 5 complaints).</p>
+  {% if alerts %}
+  <table>
+    <tr><th>Week of</th><th>Issue</th><th>Count</th><th>Usual</th><th>z-score</th></tr>
+    {% for a in alerts %}<tr><td>{{ a.week }}</td><td>{{ a.issue }}</td><td>{{ a.count }}</td><td>{{ '%.0f'|format(a.baseline) }}</td><td>{{ '%.1f'|format(a.z) }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p>No spikes detected.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Workload by team</h2>
+  {% if teams %}
+  <table>
+    <tr><th>Team</th><th>Complaints</th><th>Waiting for review</th></tr>
+    {% for t in teams %}<tr><td>{{ t.team }}</td><td>{{ t.total }}</td><td>{{ t.pending }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p>No data yet.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Complaints by US state</h2>
+  <p class="hint">Darker states have more complaints. Hover over (or tap) a state to see its most common issue and how many complaints wait for review.</p>
+  <div id="map" class="plot"></div>
+</section>
+
+<script>
+const chart = {{ chart|safe }}, states = {{ states|safe }};
+const layout = {margin: {t: 10, r: 10, b: 40, l: 50}, legend: {orientation: 'h', y: -0.25, font: {size: 11}},
+                paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: {family: 'Inter, system-ui', color: '#141414'},
+                colorway: ['#141414', '#e8581d', '#c8b27a', '#6e8fb0', '#8a2f08', '#5f8f5b', '#b55ea0', '#9a9384']};
+if (chart) {
+  const traces = Object.entries(chart.series).map(([name, ys]) => ({x: chart.weeks, y: ys, name, mode: 'lines', type: 'scatter'}));
+  Plotly.newPlot('trend', traces, {...layout, yaxis: {title: 'complaints per week'}}, {displayModeBar: false, responsive: true});
+} else { document.getElementById('trend').textContent = 'No data yet.'; }
+const codes = Object.keys(states);
+if (codes.length) {
+  const hover = codes.map(c => `<b>${c}</b><br>${states[c].count} complaints<br>Top issue: ${states[c].top_issue} (${Math.round(states[c].top_share*100)}%)<br>Waiting for review: ${states[c].pending}`);
+  Plotly.newPlot('map', [{type: 'choropleth', locationmode: 'USA-states', locations: codes, z: codes.map(c => states[c].count),
+                          text: hover, hoverinfo: 'text',
+                          colorscale: [[0, '#f6f3e8'], [0.5, '#f2ef9e'], [1, '#e8581d']], marker: {line: {color: '#141414', width: 0.6}}, colorbar: {title: 'complaints'}}],
+                 {...layout, geo: {scope: 'usa', bgcolor: 'rgba(0,0,0,0)'}}, {displayModeBar: false, responsive: true});
+} else { document.getElementById('map').textContent = 'No state information yet (run s08_dashboard_data.py or enter a state when classifying).'; }
+</script>
+{% endblock %}

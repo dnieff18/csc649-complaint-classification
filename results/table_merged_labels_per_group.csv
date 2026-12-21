@@ -1,0 +1,6 @@
+group,test_support,f1_bert_label,f1_final_label
+Credit report problem,3202,0.9479894426331315,0.9503392967304133
+Debt collection problem,443,0.6269005847953216,0.6231527093596059
+Managing an account,197,0.9086294416243654,0.9122807017543859
+Problem with a purchase shown on your statement,98,0.78125,0.8105263157894737
+Trouble during payment process,60,0.8813559322033898,0.8695652173913043

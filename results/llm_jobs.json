@@ -1,0 +1,15 @@
+{
+  "stage1": "modernbert",
+  "jobs": {
+    "val/top3": 2888,
+    "test/top3": 3817,
+    "test/all": 500,
+    "val/all": 300,
+    "single_check": 100
+  },
+  "remaining": 0,
+  "remaining_single": 0,
+  "remaining_calls": 0,
+  "batch_size": 20,
+  "model": "gemini-3.5-flash-lite"
+}

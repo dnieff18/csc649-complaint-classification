@@ -1,0 +1,377 @@
+{
+  "labels": [
+    "Incorrect information on your report",
+    "Improper use of your report",
+    "Problem with a company's investigation into an existing problem",
+    "Attempts to collect debt not owed",
+    "Written notification about debt",
+    "Managing an account",
+    "Problem with a purchase shown on your statement",
+    "Trouble during payment process"
+  ],
+  "gemini_model": "gemini-3.5-flash-lite",
+  "stage1": "modernbert",
+  "stage1_name": "ModernBERT-base",
+  "tau_star": 0.55,
+  "test_main": [
+    {
+      "model": "TF-IDF + LogReg",
+      "accuracy": 0.56975,
+      "macro_precision": 0.5979871182622835,
+      "macro_recall": 0.6035375064795485,
+      "macro_f1": 0.5966434180089313,
+      "weighted_f1": 0.5714251790698284,
+      "roc_auc_macro": 0.8775746688839221,
+      "deferral_rate": 0.0
+    },
+    {
+      "model": "ModernBERT-base (stage 1)",
+      "accuracy": 0.55675,
+      "macro_precision": 0.6149906209250332,
+      "macro_recall": 0.6016119731312504,
+      "macro_f1": 0.6066931068046904,
+      "weighted_f1": 0.559586725457608,
+      "roc_auc_macro": 0.8758053530708926,
+      "deferral_rate": 0.0
+    },
+    {
+      "model": "DeBERTa-v3-base",
+      "accuracy": 0.535,
+      "macro_precision": 0.5913061852954761,
+      "macro_recall": 0.6062602102335629,
+      "macro_f1": 0.5906950225613927,
+      "weighted_f1": 0.5408346968537443,
+      "roc_auc_macro": 0.8768289155160564,
+      "deferral_rate": 0.0
+    },
+    {
+      "model": "Cascade \u03c4=0.5",
+      "accuracy": 0.5975,
+      "macro_precision": 0.650750254786399,
+      "macro_recall": 0.6077705833811852,
+      "macro_f1": 0.6224728281849858,
+      "weighted_f1": 0.5889717769925874,
+      "deferral_rate": 0.40025,
+      "net_corrections": 163,
+      "human_review_rate": 0.08375
+    },
+    {
+      "model": "Cascade \u03c4=0.55 (chosen)",
+      "accuracy": 0.6,
+      "macro_precision": 0.6564396057863324,
+      "macro_recall": 0.6048558405610155,
+      "macro_f1": 0.6213916067819332,
+      "weighted_f1": 0.5886630754771325,
+      "deferral_rate": 0.5205,
+      "net_corrections": 173,
+      "human_review_rate": 0.084
+    },
+    {
+      "model": "Cascade \u03c4=0.6",
+      "accuracy": 0.60175,
+      "macro_precision": 0.6607309838297885,
+      "macro_recall": 0.603148639773136,
+      "macro_f1": 0.6207458071973704,
+      "weighted_f1": 0.5881326902424947,
+      "deferral_rate": 0.62775,
+      "net_corrections": 180,
+      "human_review_rate": 0.085
+    },
+    {
+      "model": "Cascade \u03c4=0.7",
+      "accuracy": 0.596,
+      "macro_precision": 0.6583207559667664,
+      "macro_recall": 0.5931707207778574,
+      "macro_f1": 0.6125661762693861,
+      "weighted_f1": 0.5799762556972595,
+      "deferral_rate": 0.77975,
+      "net_corrections": 157,
+      "human_review_rate": 0.08575
+    },
+    {
+      "model": "Cascade \u03c4=0.55 + staff review (upper bound)",
+      "accuracy": 0.64425,
+      "macro_precision": 0.700372470641258,
+      "macro_recall": 0.6513293315255444,
+      "macro_f1": 0.6681637331246133,
+      "weighted_f1": 0.6361949109823936,
+      "deferral_rate": 0.5205,
+      "human_review_rate": 0.084
+    }
+  ],
+  "test_cascade_chosen": {
+    "tau": 0.55,
+    "deferral_rate": 0.5205,
+    "coverage": 0.47950000000000004,
+    "fixed": 427,
+    "broken": 254,
+    "net_corrections": 173,
+    "none_of_these": 22,
+    "invalid_llm": 4,
+    "missing_cache": 0,
+    "human_review_rate": 0.084,
+    "review_by_disagreement": 310,
+    "error_rate_flagged": 0.5267857142857143,
+    "error_rate_not_flagged": 0.38837336244541487,
+    "errors_caught_by_review": 0.110625,
+    "topk_contains_true": 0.9438040345821326
+  },
+  "encoders": [
+    {
+      "encoder": "ModernBERT-base",
+      "stage1": true,
+      "val_macro_f1": 0.6124271168151365,
+      "test_macro_f1": 0.6066931068046904,
+      "test_accuracy": 0.55675,
+      "test_ece_calibrated": 0.028280021191057204,
+      "params_millions": 149.611016,
+      "train_time_min": 40.749291831,
+      "infer_ms_per_doc": 14.777616954249993,
+      "share_truncated_test": 0.13025
+    },
+    {
+      "encoder": "DeBERTa-v3-base",
+      "stage1": false,
+      "val_macro_f1": 0.5762286429233301,
+      "test_macro_f1": 0.5906950225613927,
+      "test_accuracy": 0.535,
+      "test_ece_calibrated": 0.045847817990759175,
+      "params_millions": 184.428296,
+      "train_time_min": 49.78734564446666,
+      "infer_ms_per_doc": 20.505164214999922,
+      "share_truncated_test": 0.121
+    }
+  ],
+  "mcnemar": {
+    "encoder_right_cascade_wrong": 254,
+    "encoder_wrong_cascade_right": 427,
+    "p_value": 3.4467258523331426e-11
+  },
+  "bootstrap_macro_f1_gain_95ci": [
+    0.000890754088973525,
+    0.028556091778098355
+  ],
+  "top_confusions_stage1": [
+    {
+      "count": 371,
+      "true": "Incorrect information on your report",
+      "predicted": "Problem with a company's investigation into an existing problem"
+    },
+    {
+      "count": 310,
+      "true": "Improper use of your report",
+      "predicted": "Incorrect information on your report"
+    },
+    {
+      "count": 251,
+      "true": "Incorrect information on your report",
+      "predicted": "Improper use of your report"
+    },
+    {
+      "count": 210,
+      "true": "Problem with a company's investigation into an existing problem",
+      "predicted": "Incorrect information on your report"
+    },
+    {
+      "count": 109,
+      "true": "Improper use of your report",
+      "predicted": "Problem with a company's investigation into an existing problem"
+    }
+  ],
+  "llm_only_subset": [
+    {
+      "model": "TF-IDF + LogReg",
+      "n": 500,
+      "accuracy": 0.582,
+      "macro_precision": 0.655202853390075,
+      "macro_recall": 0.6219111565764873,
+      "macro_f1": 0.6314833315882544,
+      "weighted_f1": 0.5819408607823975,
+      "llm_calls_per_100": 0.0
+    },
+    {
+      "model": "ModernBERT-base",
+      "n": 500,
+      "accuracy": 0.548,
+      "macro_precision": 0.6135311227719792,
+      "macro_recall": 0.5898493362969204,
+      "macro_f1": 0.5974794731527221,
+      "weighted_f1": 0.5514380646244231,
+      "llm_calls_per_100": 0.0
+    },
+    {
+      "model": "Cascade \u03c4=0.55",
+      "n": 500,
+      "accuracy": 0.618,
+      "macro_precision": 0.6855865122881573,
+      "macro_recall": 0.6058836915615218,
+      "macro_f1": 0.6299133722321308,
+      "weighted_f1": 0.6050165765349634,
+      "llm_calls_per_100": 52.05
+    },
+    {
+      "model": "Gemini only (all labels)",
+      "n": 500,
+      "accuracy": 0.572,
+      "macro_precision": 0.475521183721342,
+      "macro_recall": 0.43483035530598824,
+      "macro_f1": 0.4372254109678614,
+      "weighted_f1": 0.541859340044327,
+      "llm_calls_per_100": 100.0
+    }
+  ],
+  "ablation_true_label_in_top3": 0.9133333333333333,
+  "ablation": [
+    {
+      "llm_prompt": "Top-3 candidates",
+      "n": 300,
+      "accuracy": 0.56,
+      "macro_f1": 0.2874316659779375,
+      "fixed": 51,
+      "broken": 32,
+      "none_of_these": 3
+    },
+    {
+      "llm_prompt": "All labels",
+      "n": 300,
+      "accuracy": 0.5466666666666666,
+      "macro_f1": 0.25810844524042403,
+      "fixed": 50,
+      "broken": 35,
+      "none_of_these": 0
+    },
+    {
+      "llm_prompt": "ModernBERT-base alone",
+      "n": 300,
+      "accuracy": 0.49666666666666665,
+      "macro_f1": 0.3024208831853553,
+      "fixed": 0,
+      "broken": 0,
+      "none_of_these": 0
+    }
+  ],
+  "calibration_ablation": [
+    {
+      "setting": "Without calibration (\u03c4=0.6 chosen on val)",
+      "accuracy": 0.5925,
+      "macro_precision": 0.6412652865154576,
+      "macro_recall": 0.6085646584252202,
+      "macro_f1": 0.6203159369673437,
+      "weighted_f1": 0.5864476278193507,
+      "deferral_rate": 0.2915,
+      "net_corrections": 143,
+      "test_ece": 0.17684378390809702
+    },
+    {
+      "setting": "With calibration (\u03c4=0.55 chosen on val)",
+      "accuracy": 0.6,
+      "macro_precision": 0.6564396057863324,
+      "macro_recall": 0.6048558405610155,
+      "macro_f1": 0.6213916067819332,
+      "weighted_f1": 0.5886630754771325,
+      "deferral_rate": 0.5205,
+      "net_corrections": 173,
+      "test_ece": 0.028280021191057204
+    }
+  ],
+  "review_rule": [
+    {
+      "review_tau": 0.3,
+      "human_review_rate": 0.0115,
+      "error_rate_flagged": 0.6086956521739131,
+      "error_rate_not_flagged": 0.3975720789074355,
+      "errors_caught_by_review": 0.0175,
+      "none_of_these": 22,
+      "invalid_llm": 4
+    },
+    {
+      "review_tau": 0.35,
+      "human_review_rate": 0.0335,
+      "error_rate_flagged": 0.5298507462686567,
+      "error_rate_not_flagged": 0.39549922400413867,
+      "errors_caught_by_review": 0.044375,
+      "none_of_these": 22,
+      "invalid_llm": 4
+    },
+    {
+      "review_tau": 0.4,
+      "human_review_rate": 0.084,
+      "error_rate_flagged": 0.5267857142857143,
+      "error_rate_not_flagged": 0.38837336244541487,
+      "errors_caught_by_review": 0.110625,
+      "none_of_these": 22,
+      "invalid_llm": 4
+    },
+    {
+      "review_tau": 0.45,
+      "human_review_rate": 0.1385,
+      "error_rate_flagged": 0.5288808664259927,
+      "error_rate_not_flagged": 0.3792803250145096,
+      "errors_caught_by_review": 0.183125,
+      "none_of_these": 22,
+      "invalid_llm": 4
+    },
+    {
+      "review_tau": 0.5,
+      "human_review_rate": 0.18825,
+      "error_rate_flagged": 0.5245683930942895,
+      "error_rate_not_flagged": 0.37111179550354173,
+      "errors_caught_by_review": 0.246875,
+      "none_of_these": 22,
+      "invalid_llm": 4
+    }
+  ],
+  "llm_comparison": [
+    {
+      "stage2_llm": "Gemini (gemini-3.5-flash-lite)",
+      "accuracy": 0.6,
+      "macro_precision": 0.6564396057863324,
+      "macro_recall": 0.6048558405610155,
+      "macro_f1": 0.6213916067819332,
+      "weighted_f1": 0.5886630754771325,
+      "fixed": 427,
+      "broken": 254,
+      "net_corrections": 173,
+      "none_of_these": 22,
+      "invalid": 4,
+      "latency_p50_s": null,
+      "latency_p95_s": null
+    },
+    {
+      "stage2_llm": "Open LLM (Qwen/Qwen3-4B-Instruct-2507)",
+      "accuracy": 0.591,
+      "macro_precision": 0.6399227249030299,
+      "macro_recall": 0.5730570774928678,
+      "macro_f1": 0.5951185745062437,
+      "weighted_f1": 0.5692958465332985,
+      "fixed": 423,
+      "broken": 286,
+      "net_corrections": 137,
+      "none_of_these": 86,
+      "invalid": 0,
+      "latency_p50_s": 0.6858805594998785,
+      "latency_p95_s": 1.606052083500026
+    }
+  ],
+  "llm_calls": {
+    "complaints": 6705,
+    "api_calls": 336,
+    "batch_size": 20,
+    "invalid_answer_rate": 0.0013422818791946308,
+    "none_of_these_rate": 0.012080536912751677,
+    "call_latency_p50_s": 2.060620404999895,
+    "call_latency_p95_s": 3.7991714940000065,
+    "mean_input_tokens_per_call": 5648.056547619048,
+    "mean_output_tokens_per_call": 556.139880952381
+  },
+  "single_vs_batch": {
+    "n": 100,
+    "agreement": 0.83,
+    "accuracy_single": 0.48,
+    "accuracy_batch": 0.5,
+    "invalid_single": 0.0,
+    "invalid_batch": 0.0,
+    "single_call_latency_p50_s": 1.2155178130001332,
+    "single_call_latency_p95_s": 2.384729318100175
+  }
+}

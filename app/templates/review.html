@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block intro %}
+<div class="pagehead"><div><div class="kicker">Staff · Review</div><h1>Review queue</h1>
+  <p>Stage 3 of the cascade: complaints the models could not settle wait here for a person. Your decisions also become training data.</p></div></div>
+{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Waiting for staff review <span class="count">{{ total }}</span></h2>
+  <p class="hint">Complaints land here when Gemini said none of the top-3 issues fits, gave no valid answer, or disagreed with the encoder at low confidence. Confirm the suggestion or correct it; corrections are kept for retraining (<a href="{{ url_for('export_corrections') }}">download corrections.csv</a>, {{ n_corr }} so far).</p>
+  {% if pending %}
+  <table>
+    <tr><th>#</th><th>Received</th><th>Complaint</th><th>Encoder</th><th>Gemini</th><th>Reason</th><th></th></tr>
+    {% for r in pending %}
+    <tr><td>{{ r.id }}</td><td>{{ r.created_at[:10] }}<br><small>{{ r.source }}</small></td><td>{{ r.narrative[:90] }}…</td>
+        <td>{{ r.bert_label }} <small>({{ '%.0f'|format(r.confidence*100) }}%)</small></td><td>{{ r.llm_label or '–' }}</td><td><small>{{ reasons.get(r.review_reason, '–') }}</small></td>
+        <td><a class="btn" href="{{ url_for('review_item', cid=r.id) }}">Review</a></td></tr>
+    {% endfor %}
+  </table>
+  {% if pages > 1 %}
+  <div class="pager">
+    <span class="hint">Showing {{ first }}–{{ last }} of {{ total }}</span>
+    {% if page > 1 %}<a class="btn ghost" href="{{ url_for('review_queue', page=page-1) }}">← Prev</a>{% endif %}
+    {% for p in range(1, pages+1) %}{% if p <= 3 or p > pages-2 or (p - page)|abs <= 1 %}<a class="pg {{ 'on' if p == page }}" href="{{ url_for('review_queue', page=p) }}">{{ p }}</a>{% elif p == 4 or p == pages-2 %}<span>…</span>{% endif %}{% endfor %}
+    {% if page < pages %}<a class="btn ghost" href="{{ url_for('review_queue', page=page+1) }}">Next →</a>{% endif %}
+  </div>
+  {% endif %}
+  {% else %}<p>The queue is empty.</p>{% endif %}
+</section>
+
+{% if done %}
+<section class="card">
+  <h2>Recently reviewed</h2>
+  <table>
+    <tr><th>#</th><th>Model label</th><th>Staff label</th><th>Status</th><th>Reviewer</th><th>When</th></tr>
+    {% for r in done %}
+    <tr><td>{{ r.id }}</td><td>{{ r.final_label }}</td><td>{{ r.corrected_label }}</td>
+        <td><span class="pill {{ r.status }}">{{ r.status }}</span></td><td>{{ r.reviewer }}</td><td>{{ r.reviewed_at }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+{% endblock %}

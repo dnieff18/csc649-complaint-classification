@@ -1,0 +1,16 @@
+transformers>=4.51.0
+datasets>=2.20
+accelerate>=0.34
+torch
+scikit-learn>=1.4
+pandas>=2.0
+numpy
+scipy
+matplotlib
+datasketch>=1.6
+google-genai>=1.0
+flask>=3.0
+requests>=2.31
+plotly>=5.0
+sentencepiece
+protobuf

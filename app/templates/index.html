@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Classify{% endblock %}
+{% block intro %}
+<div class="pagehead"><div><div class="kicker">Staff · Classify</div><h1>Classify a complaint</h1>
+  <p>Paste a complaint to see the full reasoning: the {{ encoder_name }} top three, its confidence, whether Gemini was asked, the team and the response time.</p></div></div>
+{% endblock %}
+{% block content %}
+<form method="post" class="card">
+  <label for="narrative">Complaint narrative</label>
+  <textarea id="narrative" name="narrative" rows="8" placeholder="Paste a consumer complaint here…">{{ text }}</textarea>
+  <div class="row">
+    <div>
+      <label for="state">Consumer's state (optional)</label>
+      <select id="state" name="state">
+        <option value="">–</option>
+        {% for s in states %}<option value="{{ s }}" {{ 'selected' if s == state }}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit">Classify</button>
+  </div>
+  <p class="hint">{{ encoder }} decides alone when its confidence is at least τ = {{ '%.2f'|format(tau) }}; otherwise Gemini chooses from the top-3 issues or says none fits.
+    A complaint goes to the review queue when Gemini says none fits, gives no valid answer, or disagrees while confidence is below {{ '%.2f'|format(review_tau) }}.
+    {% if telegram %}Flagged complaints are sent to Telegram.{% else %}Telegram alerts are off (no bot token set).{% endif %}</p>
+</form>
+
+{% if result %}
+<section class="card">
+  <h2>Suggested issue</h2>
+  <p class="final">{{ result.final_label }}</p>
+  <div class="badges">
+    <span class="badge">Team: {{ result.team }}</span>
+    <span class="badge">{{ result.encoder }} confidence {{ '%.1f'|format(result.confidence*100) }}%</span>
+    {% if result.llm_reviewed %}<span class="badge llm">Reviewed by Gemini</span>
+    {% else %}<span class="badge">Decided by {{ result.encoder }} ({{ result.llm_status }})</span>{% endif %}
+    {% if result.review_flag %}<span class="badge warn">Sent to human review queue ({{ result.llm_status }}){% if result.notified %} · Telegram notified{% endif %}</span>{% endif %}
+    <span class="badge">{{ '%.2f'|format(result.total_s) }} s</span>
+    <span class="badge">Record #{{ result.id }}</span>
+  </div>
+  <h3>{{ result.encoder }} top-3</h3>
+  <table>
+    <tr><th>Issue</th><th>Probability</th></tr>
+    {% for lab, p in result.top3 %}
+    <tr><td>{{ lab }}</td><td><div class="bar" style="width: {{ (p*100)|round(1) }}%"></div>{{ '%.1f'|format(p*100) }}%</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+{% if recent %}
+<section class="card">
+  <h2>Recent classifications</h2>
+  <table>
+    <tr><th>#</th><th>Complaint</th><th>Issue</th><th>Conf.</th><th>LLM</th><th>Status</th><th></th></tr>
+    {% for r in recent %}
+    <tr><td>{{ r.id }}</td><td>{{ r.narrative[:70] }}{% if r.narrative|length > 70 %}…{% endif %}</td>
+        <td>{{ r.corrected_label or r.final_label }}</td><td>{{ '%.0f'|format(r.confidence*100) }}%</td>
+        <td>{{ 'yes' if r.llm_reviewed else 'no' }}</td><td><span class="pill {{ r.status }}">{{ r.status }}</span></td>
+        <td><a href="{{ url_for('review_item', cid=r.id) }}">review</a></td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+{% endblock %}

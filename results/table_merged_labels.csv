@@ -1,0 +1,3 @@
+model,accuracy_8_issues,macro_f1_8_issues,accuracy_5_groups,macro_f1_5_groups,errors_within_same_group
+Encoder (stage 1),0.55675,0.6066931068046904,0.90675,0.8292250802512416,0.7896221094190637
+Cascade (chosen τ),0.6,0.6213916067819332,0.91075,0.8331728482050366,0.776875

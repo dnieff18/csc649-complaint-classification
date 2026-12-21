@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Submit a complaint{% endblock %}
+{% block content %}
+{% if not result %}
+<section class="hero">
+  <div class="hero-tiles">
+    <div class="tile">
+      <span class="big">{{ n_labels }}</span>
+      <span class="lbl">issue categories the system can recognise</span>
+      <a class="corner" href="{{ url_for('how') }}" title="How it works">↗</a>
+    </div>
+    <div class="tile cream">
+      <span class="chip">Stage 1</span>
+      <h3>{{ encoder_name }}</h3>
+      <p>reads every complaint and decides alone when it is at least {{ (tau*100)|round|int }}% sure.</p>
+    </div>
+    <div class="tile cream">
+      <span class="chip">Stage 2</span>
+      <h3>Gemini</h3>
+      <p>gives a second opinion only on unclear complaints, choosing from the top three issues.</p>
+    </div>
+    <div class="tile">
+      <span class="chip">Stage 3</span>
+      <h3>Staff review</h3>
+      <p>a person checks the few complaints the models cannot settle.</p>
+    </div>
+    {% if results.cascade_acc %}
+    <div class="tile yellow span2">
+      <span class="big">{{ (results.to_llm*100)|round|int }}% <span style="font-size:20px">to the LLM ·</span> {{ (results.to_staff*100)|round(1) }}% <span style="font-size:20px">to staff</span></span>
+      <span class="lbl" style="color:#3b372f">On 4,000 real complaints from late 2025, the cascade raised accuracy from {{ (results.encoder_acc*100)|round(1) }}% to {{ (results.cascade_acc*100)|round(1) }}%.</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="hero-text">
+    <div class="kicker">Consumer complaint portal</div>
+    <h1>Tell us what went wrong. We find the right <span style="white-space:nowrap">issue<span class="dots"><i></i><i></i><i></i></span></span></h1>
+    <div class="sysname">{{ system_name }}</div>
+    <p>Describe your problem with a bank, credit report, debt collector or payment in your own words. The system reads it,
+      suggests the issue category, and sends it to the team that handles it. You get a tracking code to follow your complaint.</p>
+    <div class="actions">
+      <a class="btn" href="#write">Write a complaint <span class="arr">→</span></a>
+      <a class="btn ghost" href="{{ url_for('how') }}">How it works <span class="play">▶</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="flow" aria-label="What happens to your complaint">
+  <div class="step"><div class="n">01</div><b>Write</b><span>Describe the problem. Check it for missing details first.</span></div>
+  <div class="step"><div class="n">02</div><b>Classify</b><span>{{ encoder_name }} suggests the issue; Gemini checks unclear cases.</span></div>
+  <div class="step"><div class="n">03</div><b>Route</b><span>The complaint goes to the right team. Staff check uncertain ones.</span></div>
+  <div class="step"><div class="n">04</div><b>Track</b><span>Use your tracking code{% if email_on %}, email updates{% endif %}{% if bot_on %} or Telegram{% endif %} to follow it.</span></div>
+</section>
+{% if bot_on and bot_username %}
+<section class="card yellowcard row between">
+  <div><h2 style="margin:0">Prefer messaging? Use our Telegram bot.</h2>
+  <p class="hint" style="margin:4px 0 0">Send your complaint to <b>@{{ bot_username }}</b>. You get the same tracking code, and an update in the chat when staff check it.</p></div>
+  <a class="btn" href="https://t.me/{{ bot_username }}" target="_blank" rel="noopener">Open in Telegram <span class="arr">→</span></a>
+</section>
+{% endif %}
+{% endif %}
+
+{% if result %}
+<div class="pagehead"><div><div class="kicker">Complaint received</div><h1>Thank you — your complaint is in.</h1>
+  <p>Keep your tracking code. You can use it any time on the Track page.</p></div></div>
+<section class="card success">
+  <p class="code">Tracking code: <b>{{ result.tracking_code }}</b></p>
+  <div class="badges">
+    <span class="badge">Issue: {{ result.final_label }}</span>
+    <span class="badge">Handled by: {{ result.team }}</span>
+    {% if result.review_flag %}<span class="badge warn">A staff member will check the issue category</span>
+    {% else %}<span class="badge ok">Routed automatically</span>{% endif %}
+    {% if result.emailed %}<span class="badge">Receipt emailed</span>{% endif %}
+  </div>
+  <div class="actions" style="margin-top:14px">
+    <a class="btn" href="{{ url_for('status', code=result.tracking_code) }}">Track this complaint <span class="arr">→</span></a>
+    <a class="btn ghost" href="{{ url_for('submit') }}">Submit another</a>
+  </div>
+</section>
+{% else %}
+<div class="grid2" id="write">
+  <form method="post" class="card">
+    <h2>Your complaint</h2>
+    <label for="narrative">What happened?</label>
+    <textarea id="narrative" name="narrative" rows="9" placeholder="For example: On March 3 I disputed a late payment on my Experian credit report. I sent proof that I paid on time, but the report was not corrected. I want the late payment removed.">{{ text }}</textarea>
+    <div class="row">
+      <div>
+        <label for="state">Your state (optional)</label>
+        <select id="state" name="state">
+          <option value="">–</option>
+          {% for s in states %}<option value="{{ s }}" {{ 'selected' if s == state }}>{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="grow">
+        <label for="email">Email for updates (optional)</label>
+        <input id="email" name="email" type="email" value="{{ email }}" placeholder="you@example.com">
+      </div>
+    </div>
+    <div class="row">
+      {% if ai_on %}<label class="check"><input type="checkbox" name="ai_tip" value="1"> Also ask AI for one tip</label>{% endif %}
+      <button type="submit" name="action" value="check" class="secondary">Check my complaint</button>
+      <button type="submit" name="action" value="submit">Submit <span class="arr">→</span></button>
+    </div>
+    <label class="check"><input type="checkbox" name="consent" value="1" {{ 'checked' if request.form.get('consent') }}> My complaint has no account numbers, ID numbers or full social security number.</label>
+  </form>
+
+  <aside class="card cream">
+    {% if checks %}
+    <h2>Checklist <span class="score">{{ score }}% complete</span></h2>
+    <table>
+      {% for c in checks %}
+      <tr><td class="tick">{{ '✓' if c.ok else '○' }}</td><td><b>{{ c.item }}</b>{% if not c.ok %}<br><span class="hint">{{ c.tip }}</span>{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+    {% if tip %}<p class="tipbox"><b>AI tip:</b> {{ tip }}</p>{% endif %}
+    <p class="hint">The checklist is a guide only. You can submit at any time.</p>
+    {% else %}
+    <h2>A good complaint has…</h2>
+    <table>
+      <tr><td class="tick">○</td><td><b>The company</b><br><span class="hint">the bank, credit bureau or debt collector</span></td></tr>
+      <tr><td class="tick">○</td><td><b>When it happened</b><br><span class="hint">approximate dates are fine</span></td></tr>
+      <tr><td class="tick">○</td><td><b>Amounts</b><br><span class="hint">if money is involved</span></td></tr>
+      <tr><td class="tick">○</td><td><b>What you already did</b><br><span class="hint">called, wrote, disputed…</span></td></tr>
+      <tr><td class="tick">○</td><td><b>What you want</b><br><span class="hint">correct the report, refund a fee…</span></td></tr>
+    </table>
+    <p class="hint">Press <b>Check my complaint</b> to see which of these your text already has.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

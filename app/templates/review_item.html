@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Review #{{ row.id }}{% endblock %}
+{% block intro %}
+<div class="pagehead"><div><div class="kicker">Staff · Review</div><h1>Complaint #{{ row.id }}</h1>
+  <p><a href="{{ url_for('review_queue') }}">← Back to the review queue</a></p></div></div>
+{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Complaint #{{ row.id }} <span class="pill {{ row.status }}">{{ row.status }}</span></h2>
+  {% if row.review_reason %}<p class="flash error">Why it is here: {{ reasons.get(row.review_reason, row.review_reason) }}</p>{% endif %}
+  <p class="meta">Received {{ row.created_at }} · source {{ row.source }}{% if row.tracking_code %} · tracking {{ row.tracking_code }}{% endif %}{% if row.contact_email %} · consumer will be emailed{% endif %}{% if row.contact %} · consumer will get a Telegram update{% endif %}{% if row.state %} · state {{ row.state }}{% endif %}{% if row.external_id %} · ref {{ row.external_id }}{% endif %}</p>
+  <div class="narrative">{{ row.narrative }}</div>
+  <div class="badges">
+    <span class="badge">{{ encoder }}: {{ row.bert_label }} ({{ '%.0f'|format(row.confidence*100) }}%)</span>
+    <span class="badge llm">Gemini: {{ row.llm_label or 'not asked' }}</span>
+    <span class="badge">System label: {{ row.final_label }}</span>
+    <span class="badge">Team: {{ row.team or '–' }}</span>
+  </div>
+  <div class="aibox">
+    <div class="row between"><h3>AI case summary</h3>
+      {% if not row.ai_summary %}<form method="post" action="{{ url_for('review_summary', cid=row.id) }}"><button type="submit" class="secondary" {{ 'disabled' if not llm_on }}>Generate with Gemini</button></form>{% endif %}</div>
+    {% if row.ai_summary %}
+      <p><b>Summary:</b> {{ row.ai_summary }}</p>
+      <p><b>Suggested next step:</b> {{ row.ai_next_action }}</p>
+      <p class="hint">Written by Gemini. Check it against the complaint above before acting on it.</p>
+    {% else %}<p class="hint">{{ 'Gemini can write a two-sentence summary and one suggested next step. It is saved, so it is made only once.' if llm_on else 'Needs GEMINI_API_KEY.' }}</p>{% endif %}
+  </div>
+  <form method="post" class="row">
+    <div class="grow">
+      <label for="label">Correct issue</label>
+      <select id="label" name="label">
+        {% for l in labels %}<option value="{{ l }}" {{ 'selected' if l == (row.corrected_label or row.final_label) }}>{{ l }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="reviewer">Reviewer</label>
+      <input id="reviewer" name="reviewer" placeholder="your name" value="{{ staff_name or '' }}">
+    </div>
+    <button type="submit">Save decision</button>
+  </form>
+</section>
+{% endblock %}

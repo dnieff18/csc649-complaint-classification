@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Staff sign in{% endblock %}
+{% block intro %}
+<div class="pagehead"><div><div class="kicker">Staff area</div><h1>Staff sign in</h1>
+  <p>The review queue, dashboard and API are for complaint staff only. Consumers can <a href="{{ url_for('submit') }}">submit</a> or <a href="{{ url_for('status') }}">track</a> a complaint without signing in.</p></div></div>
+{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">
+  <input type="hidden" name="next" value="{{ next }}">
+  <label for="name">Your name (saved as the reviewer)</label>
+  <input id="name" name="name" placeholder="e.g. Ainun" autocomplete="name">
+  <label for="password">Staff password</label>
+  <input id="password" name="password" type="password" required autocomplete="current-password">
+  <div class="row" style="margin-top:14px"><button type="submit">Sign in <span class="arr">→</span></button></div>
+</form>
+{% endblock %}

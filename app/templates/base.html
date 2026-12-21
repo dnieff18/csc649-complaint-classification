@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Home{% endblock %} · Complaint Issue Classification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="canvas">
+  <header class="navbar">
+    <a class="logo" href="{{ url_for('submit') }}" title="{{ system_name }}">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="2" y="2" width="16" height="16" rx="5" fill="#fff" stroke="#141414" stroke-width="1.6"/>
+        <rect x="9" y="9" width="16" height="16" rx="5" fill="#e8581d" stroke="#141414" stroke-width="1.6"/>
+        <rect x="16" y="16" width="16" height="16" rx="5" fill="#f2ef9e" stroke="#141414" stroke-width="1.6"/>
+      </svg>
+      <span><b>Complaint Issue Classification</b><small>ModernBERT → LLM → staff cascade</small></span>
+    </a>
+    <nav class="navgroup" aria-label="For consumers" style="margin-left:auto">
+      <span>Consumers</span>
+      <a href="{{ url_for('submit') }}" class="{{ 'on' if request.endpoint == 'submit' }}"><span class="ico">✎</span>Submit</a>
+      <a href="{{ url_for('status') }}" class="{{ 'on' if request.endpoint == 'status' }}"><span class="ico">⌕</span>Track</a>
+    </nav>
+    {% if staff %}
+    <nav class="navgroup" aria-label="For staff">
+      <span>Staff</span>
+      <a href="{{ url_for('index') }}" class="{{ 'on' if request.endpoint == 'index' }}"><span class="ico">◆</span>Classify</a>
+      <a href="{{ url_for('review_queue') }}" class="{{ 'on' if request.endpoint in ('review_queue','review_item') }}"><span class="ico">✓</span>Review{% if pending_count %}<span class="navcount">{{ pending_count }}</span>{% endif %}</a>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'on' if request.endpoint == 'dashboard' }}"><span class="ico">▤</span>Dashboard</a>
+      <a href="{{ url_for('api_docs') }}" class="{{ 'on' if request.endpoint == 'api_docs' }}"><span class="ico">&lt;/&gt;</span>API</a>
+      {% if login_on %}<a href="{{ url_for('logout') }}" title="Signed in as {{ staff_name }}"><span class="ico">⏻</span>Sign out</a>{% endif %}
+    </nav>
+    {% else %}
+    <nav class="navgroup" aria-label="For staff">
+      <span>Staff</span>
+      <a href="{{ url_for('login') }}" class="{{ 'on' if request.endpoint == 'login' }}"><span class="ico">🔒</span>Staff sign in</a>
+    </nav>
+    {% endif %}
+    <a class="navcta {{ 'on' if request.endpoint == 'how' }}" href="{{ url_for('how') }}">How it works</a>
+  </header>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<p class="flash {{ cat }}">{{ m }}</p>{% endfor %}
+  {% endwith %}
+
+  {% if staff and request.endpoint not in ('submit','status','how','login') %}
+  <div class="statusstrip" aria-label="System status">
+    <span class="dot {{ 'on' if llm_on }}"></span>Gemini {{ 'on' if llm_on else 'off' }}
+    <span class="dot {{ 'on' if telegram_on }}"></span>Staff Telegram alerts {{ 'on' if telegram_on else 'off' }}
+    <span class="dot {{ 'on' if bot_on }}"></span>Public chatbot {{ 'on' if bot_on else 'off' }}
+    <span class="dot {{ 'on' if email_on }}"></span>Email {{ 'on' if email_on else 'off' }}
+    <span class="sep"></span><b>{{ pending_count }}</b>&nbsp;waiting for review
+    {% if staff_name %}<span class="sep"></span>Signed in as&nbsp;<b>{{ staff_name }}</b>{% endif %}
+  </div>
+  {% endif %}
+
+  {% block intro %}{% endblock %}
+  {% block content %}{% endblock %}
+</div>
+<footer>
+  <span><b>{{ system_name }}</b></span>
+  <span>CSC649 · Group 5C-02 · Data: CFPB Consumer Complaint Database · Suggests an issue only; staff decide. No financial advice.</span>
+</footer>
+</body>
+</html>

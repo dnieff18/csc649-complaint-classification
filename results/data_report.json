@@ -1,0 +1,83 @@
+{
+  "raw_rows_in_file": 9631466,
+  "labels": [
+    "Incorrect information on your report",
+    "Improper use of your report",
+    "Problem with a company's investigation into an existing problem",
+    "Attempts to collect debt not owed",
+    "Written notification about debt",
+    "Managing an account",
+    "Problem with a purchase shown on your statement",
+    "Trouble during payment process"
+  ],
+  "pool_with_narrative_in_labels": {
+    "train": 856583,
+    "val": 570173,
+    "test": 453355
+  },
+  "oversampled_rows": 74946,
+  "removed_exact_duplicates": 30171,
+  "removed_near_duplicates": 3828,
+  "split_sizes": {
+    "train": 18000,
+    "val": 3001,
+    "test": 4000
+  },
+  "label_counts": {
+    "train": {
+      "Incorrect information on your report": 7035,
+      "Improper use of your report": 4765,
+      "Problem with a company's investigation into an existing problem": 2943,
+      "Attempts to collect debt not owed": 1123,
+      "Managing an account": 843,
+      "Written notification about debt": 499,
+      "Problem with a purchase shown on your statement": 431,
+      "Trouble during payment process": 361
+    },
+    "val": {
+      "Incorrect information on your report": 1295,
+      "Improper use of your report": 692,
+      "Problem with a company's investigation into an existing problem": 588,
+      "Attempts to collect debt not owed": 168,
+      "Managing an account": 133,
+      "Written notification about debt": 51,
+      "Problem with a purchase shown on your statement": 44,
+      "Trouble during payment process": 30
+    },
+    "test": {
+      "Incorrect information on your report": 1914,
+      "Improper use of your report": 710,
+      "Problem with a company's investigation into an existing problem": 578,
+      "Attempts to collect debt not owed": 315,
+      "Managing an account": 197,
+      "Written notification about debt": 128,
+      "Problem with a purchase shown on your statement": 98,
+      "Trouble during payment process": 60
+    }
+  },
+  "median_words": {
+    "train": 112,
+    "val": 128,
+    "test": 134
+  },
+  "share_over_512_words": {
+    "train": 0.06027777777777778,
+    "val": 0.062312562479173605,
+    "test": 0.0655
+  },
+  "periods": {
+    "train": [
+      "2023-08-24",
+      "2024-12-31"
+    ],
+    "val": [
+      "2025-01-01",
+      "2025-06-30"
+    ],
+    "test": [
+      "2025-07-01",
+      "2025-12-31"
+    ]
+  },
+  "product_filter": null
+}

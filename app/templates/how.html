@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+{% block intro %}
+<div class="pagehead">
+  <div>
+    <div class="kicker">How it works</div>
+    <h1>A fast model for clear complaints,<br>a second opinion for unclear ones.</h1>
+    <p>{{ system_name }}. Every complaint passes through up to three stages. Most stop at the first one; only the hard cases go further.</p>
+  </div>
+  <a class="btn" href="{{ url_for('submit') }}#write">Try it <span class="arr">→</span></a>
+</div>
+{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="stage">
+    <div class="num">01</div>
+    <div>
+      <h2>{{ encoder_name }} reads the complaint</h2>
+      <p>A language model that we fine-tuned on about 18,000 real CFPB complaints reads the text and gives a score to each of the {{ n_labels }} issue categories.
+        Its scores are calibrated, so “70% sure” really means it is right about 70% of the time.
+        If it is at least <b>{{ (tau*100)|round|int }}% sure</b>, it decides alone. This is fast (a few hundredths of a second) and free.</p>
+    </div>
+  </div>
+</section>
+<section class="card cream">
+  <div class="stage">
+    <div class="num">02</div>
+    <div>
+      <h2>Gemini gives a second opinion on unclear complaints</h2>
+      <p>When {{ encoder_name }} is less sure, the complaint and its <b>top three</b> suggested issues are sent to Gemini, a large language model.
+        Gemini picks the best of the three, or answers <b>“None of these”</b> if none fits. Giving it only three options keeps it focused.
+        {% if not llm_on %}<br><span class="badge warn">Gemini is switched off on this server, so the encoder’s answer is kept.</span>{% endif %}</p>
+    </div>
+  </div>
+</section>
+<section class="card">
+  <div class="stage">
+    <div class="num">03</div>
+    <div>
+      <h2>Staff check what the models cannot settle</h2>
+      <p>A complaint goes to the <a href="{{ url_for('review_queue') }}">review queue</a> when Gemini says “None of these”, when it gives no valid answer,
+        or when it disagrees with {{ encoder_name }} and the confidence is below {{ (review_tau*100)|round|int }}%. A supervisor confirms or corrects the issue,
+        and every correction is saved to train the next version of the model.</p>
+    </div>
+  </div>
+</section>
+
+<section class="flow">
+  <div class="step"><div class="n">After</div><b>Routing</b><span>Each issue goes to the team that handles it, e.g. Disputes & Investigations.</span></div>
+  <div class="step"><div class="n">After</div><b>Updates</b><span>Consumers follow their complaint with a tracking code and optional email.</span></div>
+  <div class="step"><div class="n">After</div><b>Alerts</b><span>Consumers can also send complaints to our Telegram chatbot. Staff get Telegram alerts for flagged complaints and sudden spikes.</span></div>
+  <div class="step"><div class="n">After</div><b>Trends</b><span>Managers see weekly trends, team workload and a map by US state.</span></div>
+</section>
+
+{% if results.cascade_f1 %}
+<h2 style="margin:6px 2px 14px">Tested on 4,000 real complaints (July–December 2025)</h2>
+<div class="kpis">
+  <div class="kpi"><b>{{ '%.1f'|format(results.encoder_acc*100) }}%</b><span>accuracy of {{ encoder_name }} alone</span></div>
+  <div class="kpi"><b>{{ '%.1f'|format(results.cascade_acc*100) }}%</b><span>accuracy of the full cascade</span></div>
+  <div class="kpi"><b>{{ (results.to_llm*100)|round|int }}%</b><span>of complaints needed Gemini</span></div>
+  <div class="kpi"><b>{{ '%.1f'|format(results.to_staff*100) }}%</b><span>were sent to staff</span></div>
+</div>
+<p class="hint" style="margin:-6px 4px 22px">Macro F1: {{ '%.3f'|format(results.encoder_f1) }} for {{ encoder_name }} alone, {{ '%.3f'|format(results.cascade_f1) }} for the cascade{% if results.baseline_f1 %}, {{ '%.3f'|format(results.baseline_f1) }} for a TF-IDF baseline{% endif %}.
+  Many credit-report issues overlap, and consumers choose the label themselves, so no model is perfect — this is why staff review stays part of the process.</p>
+{% endif %}
+
+<div class="grid2">
+  <section class="card">
+    <h2>Which page is for whom</h2>
+    <table>
+      <tr><th>Page</th><th>Who</th><th>What for</th></tr>
+      <tr><td><a href="{{ url_for('submit') }}">Submit</a></td><td>Consumers</td><td>Write, check and send a complaint</td></tr>
+      <tr><td><a href="{{ url_for('status') }}">Track</a></td><td>Consumers</td><td>Follow a complaint with its tracking code</td></tr>
+      <tr><td><a href="{{ url_for('index') }}">Classify</a></td><td>Complaint desk</td><td>See the model’s full reasoning for one complaint</td></tr>
+      <tr><td><a href="{{ url_for('review_queue') }}">Review</a></td><td>Supervisors</td><td>Confirm or correct flagged complaints</td></tr>
+      <tr><td><a href="{{ url_for('dashboard') }}">Dashboard</a></td><td>Managers</td><td>Trends, spikes, team workload, map</td></tr>
+      <tr><td><a href="{{ url_for('api_docs') }}">API</a></td><td>Other systems</td><td>Send complaints from a bank or ticketing system</td></tr>
+    </table>
+  </section>
+  <section class="card cream">
+    <h2>The {{ n_labels }} issue categories</h2>
+    <table>{% for l in labels %}<tr><td class="tick">◆</td><td>{{ l }}</td></tr>{% endfor %}</table>
+    <p class="hint">The most common issues on the CFPB form in 2023–2025.</p>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Good to know</h2>
+  <p>This is a student prototype for CSC649 (Group 5C-02). It suggests an issue category only; people make the decisions, and it gives no financial or legal advice.
+    It was trained and tested on public CFPB complaints whose personal details were already removed. Please do not enter account numbers or other private data.</p>
+</section>
+{% endblock %}

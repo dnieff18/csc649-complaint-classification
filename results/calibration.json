@@ -1,0 +1,24 @@
+{
+  "temperature": 1.9626140964314946,
+  "val_ece_before": 0.16997854238120383,
+  "val_ece_after": 0.025128472634193183,
+  "test_ece_before": 0.17684378390809702,
+  "test_ece_after": 0.028280021191057204,
+  "encoder": "modernbert",
+  "all": {
+    "modernbert": {
+      "temperature": 1.9626140964314946,
+      "val_ece_before": 0.16997854238120383,
+      "val_ece_after": 0.025128472634193183,
+      "test_ece_before": 0.17684378390809702,
+      "test_ece_after": 0.028280021191057204
+    },
+    "deberta": {
+      "temperature": 1.2115214415390265,
+      "val_ece_before": 0.06810236435309805,
+      "val_ece_after": 0.04803428631431632,
+      "test_ece_before": 0.09707993550910225,
+      "test_ece_after": 0.045847817990759175
+    }
+  }
+}

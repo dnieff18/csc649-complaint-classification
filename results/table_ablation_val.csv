@@ -1,0 +1,4 @@
+llm_prompt,n,accuracy,macro_f1,fixed,broken,none_of_these
+Top-3 candidates,300,0.56,0.2874316659779375,51,32,3
+All labels,300,0.5466666666666666,0.25810844524042403,50,35,0
+ModernBERT-base alone,300,0.49666666666666665,0.3024208831853553,0,0,0

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Complaint status{% endblock %}
+{% block intro %}
+<div class="pagehead"><div><div class="kicker">Consumers · Track</div><h1>Track your complaint</h1>
+  <p>Enter the tracking code you received when you submitted. You will see where your complaint is and which team handles it.</p></div></div>
+{% endblock %}
+{% block content %}
+<form method="post" action="{{ url_for('status') }}" class="card">
+  <label for="code">Tracking code</label>
+  <div class="row" style="margin-top:0">
+    <div class="grow"><input id="code" name="code" value="{{ code }}" placeholder="TRK-1A2B3C"></div>
+    <button type="submit">Check</button>
+  </div>
+</form>
+{% if row %}
+<section class="card">
+  <h2>Complaint {{ row.tracking_code }}</h2>
+  {% set steps = ['Received', 'Issue identified', 'Staff check' if row.review_flag else 'Routed to team', 'With the team'] %}
+  {% set done = 2 if row.status == 'pending' else 4 %}
+  <ol class="steps">
+    {% for s in steps %}<li class="{{ 'done' if loop.index <= done else '' }}">{{ s }}</li>{% endfor %}
+  </ol>
+  <table>
+    <tr><th>Received</th><td>{{ row.created_at }} (UTC)</td></tr>
+    <tr><th>Issue</th><td>{{ row.corrected_label or row.final_label }}</td></tr>
+    <tr><th>Handled by</th><td>{{ row.team or '–' }}</td></tr>
+    <tr><th>Status</th><td>{% if row.status == 'pending' %}Waiting for a staff member to confirm the issue category
+      {% elif row.status in ('confirmed', 'corrected') %}Checked by staff on {{ row.reviewed_at }}{% else %}Routed automatically{% endif %}</td></tr>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{
+  "stage1": "modernbert",
+  "reason": "higher validation macro F1",
+  "compared": [
+    "modernbert",
+    "deberta"
+  ]
+}
